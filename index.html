@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STAR VANGUARD — 아케이드 슈팅 게임</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="side-panel left-panel">
+      <div class="brand-badge">ARCADE SHMUP</div>
+      <h1 class="game-title">STAR<br /><span>VANGUARD</span></h1>
+      <p class="subtitle">네온 성단을 수호하는 2D 종스크롤 탄막 슈팅</p>
+
+      <div class="panel-card">
+        <h2>조작법</h2>
+        <ul class="controls-list">
+          <li><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> <span>기체 이동 (마우스 드래그 지원)</span></li>
+          <li><kbd>Space</kbd> / <kbd>Z</kbd> <span>사격</span></li>
+          <li><kbd>Shift</kbd> <span>정밀 이동 (피탄 판정 표시)</span></li>
+          <li><kbd>X</kbd> / <kbd>B</kbd> <span>노바 폭탄 (탄막 제거)</span></li>
+          <li><kbd>F</kbd> <span>자동 사격 토글</span></li>
+          <li><kbd>P</kbd> / <kbd>Esc</kbd> <span>일시정지</span></li>
+          <li><kbd>M</kbd> <span>사운드 음소거</span></li>
+        </ul>
+      </div>
+
+      <div class="panel-card">
+        <h2>아이템</h2>
+        <div class="item-grid">
+          <div class="item-row"><span class="orb orb-p">P</span><span>무기 강화 (최대 Lv.4)</span></div>
+          <div class="item-row"><span class="orb orb-s">S</span><span>에너지 실드 장착</span></div>
+          <div class="item-row"><span class="orb orb-b">B</span><span>노바 폭탄 +1</span></div>
+          <div class="item-row"><span class="orb orb-h">+</span><span>기체 수리 (목숨 +1)</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="stage-wrapper">
+      <div class="hud-top">
+        <div class="hud-stat">
+          <span class="label">SCORE</span>
+          <span class="value" id="hud-score">000000</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">HIGH</span>
+          <span class="value accent-gold" id="hud-high">000000</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">WAVE</span>
+          <span class="value accent-cyan" id="hud-wave">1</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">COMBO</span>
+          <span class="value accent-pink" id="hud-combo">x1.0</span>
+        </div>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="540" height="780"></canvas>
+
+        <!-- Start Overlay -->
+        <div class="overlay active" id="startOverlay">
+          <div class="overlay-card">
+            <div class="chip">MISSION READY</div>
+            <h2>STAR VANGUARD</h2>
+            <p class="desc">
+              적 함대의 탄막을 피해 기체를 강화하고,<br />
+              3웨이브마다 등장하는 드레드노트 보스를 격파하세요!
+            </p>
+            <div class="difficulty-row" role="group" aria-label="난이도 선택">
+              <button class="diff-btn" data-diff="easy">EASY</button>
+              <button class="diff-btn selected" data-diff="normal">NORMAL</button>
+              <button class="diff-btn" data-diff="hard">HARD</button>
+            </div>
+            <button class="primary-btn" id="startBtn">출격하기 (START)</button>
+            <p class="hint">Space 또는 Enter 키로도 시작할 수 있습니다</p>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay" id="pauseOverlay">
+          <div class="overlay-card">
+            <div class="chip">SYSTEM PAUSED</div>
+            <h2>일시 정지</h2>
+            <div class="btn-stack">
+              <button class="primary-btn" id="resumeBtn">계속하기 (Resume)</button>
+              <button class="secondary-btn" id="restartFromPauseBtn">처음부터 다시</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay" id="gameOverOverlay">
+          <div class="overlay-card">
+            <div class="chip danger">MISSION FAILED</div>
+            <h2>GAME OVER</h2>
+            <div class="summary-grid">
+              <div>
+                <span class="s-label">최종 점수</span>
+                <strong id="finalScore">0</strong>
+              </div>
+              <div>
+                <span class="s-label">최고 기록</span>
+                <strong id="finalHigh" class="accent-gold">0</strong>
+              </div>
+              <div>
+                <span class="s-label">도달 웨이브</span>
+                <strong id="finalWave">1</strong>
+              </div>
+              <div>
+                <span class="s-label">격추 수</span>
+                <strong id="finalKills">0</strong>
+              </div>
+            </div>
+            <p class="new-record hidden" id="newRecordBadge">★ NEW HIGH SCORE! ★</p>
+            <button class="primary-btn" id="restartBtn">다시 출격하기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="status-group">
+          <span class="label">LIVES</span>
+          <div class="pip-row" id="hud-lives"></div>
+        </div>
+        <div class="status-group">
+          <span class="label">BOMBS</span>
+          <div class="pip-row" id="hud-bombs"></div>
+        </div>
+        <div class="status-group">
+          <span class="label">WEAPON</span>
+          <span class="badge-pill" id="hud-weapon">LV.1</span>
+        </div>
+        <div class="toggle-group">
+          <button class="mini-btn active" id="autoFireBtn" title="자동 사격 (F)">AUTO: ON</button>
+          <button class="mini-btn active" id="muteBtn" title="사운드 (M)">SFX: ON</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
